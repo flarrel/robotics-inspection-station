@@ -40,7 +40,7 @@ def render(group, sample, label):
 
 
 def split_for(group):
-    return ("test", "validation").__getitem__(group % 10) if group % 10 < 2 else "train"
+    return {0: "test", 1: "validation"}.get(group % 10, "train")
 
 
 def capture(root: Path):
