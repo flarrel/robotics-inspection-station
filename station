@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+
+repo=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+runtime=${STATION_RUNTIME:-"$repo/../runtime"}
+mkdir -p "$runtime/cache" "$runtime/tmp" "$runtime/config" "$runtime/jupyter"
+runtime=$(CDPATH= cd -- "$runtime" && pwd)
+venv="$runtime/venv"
+export TMPDIR="$runtime/tmp"
+export XDG_CACHE_HOME="$runtime/cache"
+export PIP_CACHE_DIR="$runtime/cache/pip"
+export MPLCONFIGDIR="$runtime/config/matplotlib"
+export JUPYTER_CONFIG_DIR="$runtime/config/jupyter"
+export JUPYTER_RUNTIME_DIR="$runtime/jupyter"
+export JUPYTER_DATA_DIR="$runtime/config/jupyter-data"
+export IPYTHONDIR="$runtime/config/ipython"
+export STATION_ARTIFACTS="$runtime/artifacts"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$repo"
+export PATH="$venv/bin:$PATH"
+cd "$repo"
+
+command=${1:-}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$command" in
+    setup)
+        "${PYTHON:-python3}" -m venv "$venv"
+        if [ -f "$repo/requirements.lock" ]; then
+            requirements="$repo/requirements.lock"
+        else
+            requirements="$repo/requirements.txt"
+        fi
+        "$venv/bin/python" -m pip install --only-binary=:all: -r "$requirements" "$@"
+        ;;
+    train) exec "$venv/bin/python" -m inspection.train "$STATION_ARTIFACTS" "$@" ;;
+    serve) exec "$venv/bin/python" -m inspection.station "$STATION_ARTIFACTS" "$@" ;;
+    test) exec "$venv/bin/python" -m unittest discover -s tests -v "$@" ;;
+    notebook)
+        exec "$venv/bin/python" -m nbconvert --to notebook --execute \
+            --output-dir "$runtime" --output evaluation \
+            --ExecutePreprocessor.timeout=120 "$repo/notebooks/evaluation.ipynb" "$@"
+        ;;
+    *) printf '%s\n' 'Usage: ./station {setup|train|serve|test|notebook}' >&2; exit 2 ;;
+esac

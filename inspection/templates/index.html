@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tray Inspection Station</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='station.css') }}">
+  <script src="{{ url_for('static', filename='station.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tray Inspection Station</h1>
+      <p>Simulated assembly line</p>
+    </header>
+    <section class="station">
+      <div>
+        <h2>Camera</h2>
+        <div class="camera">
+          <img id="frame" alt="Overhead view of the inspected assembly tray" hidden>
+          <p id="empty">Waiting for a capture</p>
+        </div>
+        <form action="/inspect">
+          <label for="scenario">Sample tray</label>
+          <div class="controls">
+            <select id="scenario" name="scenario">
+              {% for scenario in scenarios %}
+              <option value="{{ scenario }}">{{ scenario | capitalize }}</option>
+              {% endfor %}
+            </select>
+            <button>Inspect</button>
+          </div>
+        </form>
+      </div>
+      <div>
+        <h2>Station</h2>
+        <p id="status" class="status">Active</p>
+        <dl>
+          <dt>Route</dt><dd id="route">—</dd>
+          <dt>Result</dt><dd id="label">—</dd>
+          <dt>Confidence</dt><dd id="confidence">—</dd>
+        </dl>
+        <form action="/command">
+          <label for="text" lang="id">Perintah operator</label>
+          <div class="controls">
+            <input id="text" name="text" placeholder="Cek status" maxlength="240" required lang="id">
+            <button lang="id">Kirim</button>
+          </div>
+        </form>
+        <p id="message" aria-live="polite" lang="id"></p>
+      </div>
+    </section>
+    <section class="log">
+      <h2>Event log</h2>
+      <ol id="events"></ol>
+    </section>
+  </main>
+</body>
+</html>
